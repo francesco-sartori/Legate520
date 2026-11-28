@@ -53,6 +53,21 @@ processor thread (refreshed every 2 seconds).
 The window adapts to narrow sizes: below 550 px the page switcher moves to
 the bottom of the window.
 
+### Top bar icon and start at login
+
+In **Preferences** (main menu, <kbd>Ctrl</kbd>+<kbd>,</kbd>), both off by default:
+
+- **Run in Background**: closing the window keeps Legate 520 running with an
+  icon in the top bar. Its menu has **Open Legate 520**, **Extreme Cooling**
+  (a checkmark; it asks for the password like the switch) and **Quit**. The
+  icon turns into a solid disc while Extreme Cooling is on.
+- **Start at Login**: starts Legate 520 in the top bar, without a window, when
+  you log in (`~/.config/autostart/io.github.francesco_sartori.Legate520.desktop`,
+  running `legate520 --background`).
+
+GNOME shows top bar icons through the AppIndicator extension, which Ubuntu
+enables by default. Without it, closing the window quits the app as usual.
+
 ## Install (from .deb, recommended)
 
 Every `v*` tag builds a `.deb` attached to the GitHub Release

@@ -26,7 +26,7 @@ Before finishing a change: the build must have **zero warnings**
 | `src/ec/Y520EC.{h,cpp}` | EC access via IO ports `0x66`/`0x62`; register `0xBD` (`0x40` on, `0x00` off). Used by the CLI and the tests |
 | `src/cli/y520-cli.cpp` | `y520-cli` command-line tool |
 | `src/daemon/y520d.cpp` | `y520d`, system D-Bus service `io.github.francesco_sartori.Legate520` at `/io/github/francesco_sartori/Legate520` (also the legacy `org.lenovo.Y520` at `/org/lenovo/Y520`, same API), polkit action `io.github.francesco_sartori.Legate520.manage` |
-| `src/gui/` | `legate520` app (alias `y520-center`): `main.cpp` (app, actions, About), `window.cpp` (window, toasts, errors, widget helpers), `daemon-client.cpp` (async D-Bus), `sysfs.cpp` (read-only hardware info), `page-*.cpp` (one per tab), `ui/*.ui` + `style.css` + `icons/` bundled in a GResource |
+| `src/gui/` | `legate520` app (alias `y520-center`): `main.cpp` (app, actions, About, `--background`), `window.cpp` (window, toasts, errors, widget helpers), `daemon-client.cpp` (async D-Bus, lives as long as the app), `tray.cpp` (top bar icon: StatusNotifierItem + dbusmenu over GIO; no GTK 3 libraries), `background.cpp` (GSettings, background mode, autostart, Preferences), `sysfs.cpp` (read-only hardware info), `page-*.cpp` (one per tab), `ui/*.ui` + `style.css` + `icons/` bundled in a GResource |
 | `data/` | polkit policy, D-Bus config, systemd unit, udev rule, `.desktop.in`, `.metainfo.xml.in`, app icon |
 | `po/` | gettext; English is the source language |
 | `tests/` | dry-run EC test |
@@ -77,7 +77,16 @@ Before finishing a change: the build must have **zero warnings**
   errors). A canceled polkit prompt is not an error dialog.
 - Programmatic changes to switches/combos must be guarded so they don't
   re-trigger a write (`guard` flags).
-- Live values refresh every 2 s from one timer in `window.cpp`.
+- Live values refresh every 2 s from one timer in `window.cpp` (paused while
+  the window is hidden).
+- The window can be hidden (background mode) or absent (`--background`), but
+  the app keeps running: code reached from the daemon client or the top bar
+  menu must work without widgets (pointers are cleared on destroy) and report
+  errors through `report_error()`, which falls back to notifications.
+- Settings live in the GSettings schema `data/<app id>.gschema.xml`; for the
+  uninstalled app use `GSETTINGS_SCHEMA_DIR=build`. Tests must not write the
+  user's dconf: use `GSETTINGS_BACKEND=memory` or a keyfile backend with a
+  temporary `XDG_CONFIG_HOME`.
 
 ## Language and i18n
 

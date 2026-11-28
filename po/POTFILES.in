@@ -1,5 +1,6 @@
 # Files with translatable strings.
 data/io.github.francesco_sartori.Legate520.desktop.in
+data/io.github.francesco_sartori.Legate520.gschema.xml
 data/io.github.francesco_sartori.Legate520.metainfo.xml.in
 src/gui/main.cpp
 src/gui/window.cpp
@@ -8,9 +9,12 @@ src/gui/page-cooling.cpp
 src/gui/page-battery.cpp
 src/gui/page-keyboard.cpp
 src/gui/page-system.cpp
+src/gui/tray.cpp
+src/gui/background.cpp
 src/gui/ui/window.ui
 src/gui/ui/page-cooling.ui
 src/gui/ui/page-battery.ui
 src/gui/ui/page-keyboard.ui
 src/gui/ui/page-system.ui
 src/gui/ui/extreme-cooling-dialog.ui
+src/gui/ui/preferences-dialog.ui

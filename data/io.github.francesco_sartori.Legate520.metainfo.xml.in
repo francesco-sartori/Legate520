@@ -39,6 +39,17 @@
     <color type="primary" scheme_preference="dark">#5c1410</color>
   </branding>
   <releases>
+    <release version="0.2.0" date="2026-11-29">
+      <description>
+        <p>Legate 520 can now stay in the top bar and start at login:</p>
+        <ul>
+          <li>Run in Background keeps an icon in the top bar after the window is closed, with a menu to open the window, turn Extreme Cooling on or off, and quit</li>
+          <li>The icon shows when Extreme Cooling is on</li>
+          <li>Start at Login starts Legate 520 in the top bar when you log in</li>
+          <li>Both are in the new Preferences dialog and are off by default</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-11-29">
       <description>
         <p>First release of Legate 520, the successor of Y520 Center: Extreme Cooling, battery conservation, keyboard backlight and system information in a redesigned GNOME interface, with a read-only fallback when the system service is not running.</p>

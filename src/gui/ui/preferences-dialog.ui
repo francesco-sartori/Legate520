@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface domain="y520-center">
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <object class="AdwPreferencesDialog" id="dialog">
+    <property name="search-enabled">False</property>
+    <child>
+      <object class="AdwPreferencesPage">
+        <child>
+          <object class="AdwPreferencesGroup" id="background_group">
+            <property name="title" translatable="yes">Background</property>
+            <child>
+              <object class="AdwSwitchRow" id="run_row">
+                <property name="title" translatable="yes">Run in Background</property>
+                <property name="subtitle" translatable="yes">Keep an icon in the top bar after the window is closed</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="login_row">
+                <property name="title" translatable="yes">Start at Login</property>
+                <property name="subtitle" translatable="yes">Start in the top bar when you log in</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

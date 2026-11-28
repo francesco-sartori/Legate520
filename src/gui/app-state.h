@@ -25,16 +25,27 @@ struct DelayedSwitch {
   bool pending = false; // true while a D-Bus write is in flight
 };
 
+struct Tray;
+
 struct AppState {
   AdwApplication *app = nullptr;
-  GtkWindow *window = nullptr;
+  GtkWindow *window = nullptr; // may be hidden (background mode) or absent
   AdwToastOverlay *toasts = nullptr;
   AdwBanner *banner = nullptr;
 
-  // Daemon connection (system bus).
+  // Background mode (background.cpp, tray.cpp).
+  GSettings *settings = nullptr; // null when the schema is not installed
+  Tray *tray = nullptr;
+  bool held = false;         // application hold while running in background
+  bool start_hidden = false; // started with --background
+  guint orphan_timer = 0;
+
+  // Daemon connection (system bus). Lives as long as the app, not the window.
   guint daemon_watch_id = 0;
   GDBusProxy *daemon = nullptr;
   bool daemon_available = false;
+  bool daemon_checked = false;     // availability is known
+  bool daemon_unsupported = false; // runs, but refuses this machine
   GCancellable *cancellable = nullptr;
 
   // power-profiles-daemon (read-only).
@@ -92,9 +103,21 @@ void cooling_page_sync(AppState *st);
 void battery_page_sync(AppState *st);
 void keyboard_page_sync(AppState *st);
 void cooling_apply_state(AppState *st, int state);
+/* Asks the daemon to turn Extreme Cooling on/off (switch and top bar menu). */
+void cooling_request(AppState *st, bool want);
+
+/* background.cpp */
+void background_init(AppState *st);     // at startup
+void background_shutdown(AppState *st); // at shutdown
+bool background_enabled(const AppState *st);
+void background_tray_changed(AppState *st);  // icon registered/unregistered
+void background_window_changed(AppState *st); // window created, shown or hidden
+void preferences_show(AppState *st);
 
 /* window.cpp */
 GtkWindow *main_window_new(AppState *st);
+/* Shows or hides the banner from the daemon state (also for a new window). */
+void window_sync_banner(AppState *st);
 void show_toast(AppState *st, const char *title);
 /* Reports a failed write: ignores cancellation, shows a toast and, for
  * unexpected errors, a "Details" button with the technical message. */

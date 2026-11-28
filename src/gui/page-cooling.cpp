@@ -9,6 +9,7 @@
 
 #include "app-state.h"
 #include "daemon-client.h"
+#include "tray.h"
 
 namespace {
 
@@ -118,24 +119,7 @@ gboolean on_cooling_state_set(GtkSwitch *, gboolean state, gpointer data) {
   auto *st = static_cast<AppState *>(data);
   if (st->cooling.guard)
     return FALSE; // our own change: let GTK apply it
-  if (st->cooling.pending || !st->daemon_available)
-    return TRUE;
-
-  st->cooling.pending = true;
-  cooling_page_sync(st);
-  bool want = state;
-  daemon_call(st, "SetExtremeCooling", g_variant_new("(b)", want), true,
-              [st, want](GVariant *, const GError *error) {
-                st->cooling.pending = false;
-                if (error) {
-                  report_error(st, _("Could not change Extreme Cooling"), error);
-                  delayed_switch_set(&st->cooling, st->cooling_state == 1);
-                } else {
-                  st->cooling_state = want ? 1 : 0;
-                  delayed_switch_set(&st->cooling, want);
-                }
-                cooling_page_sync(st);
-              });
+  cooling_request(st, state);
   return TRUE; // keep the old state until the daemon confirms
 }
 
@@ -163,6 +147,25 @@ GtkWidget *cooling_page_new(AppState *st) {
   return page;
 }
 
+void cooling_request(AppState *st, bool want) {
+  if (st->cooling.pending || !st->daemon_available)
+    return;
+  st->cooling.pending = true;
+  cooling_page_sync(st);
+  daemon_call(st, "SetExtremeCooling", g_variant_new("(b)", want), true,
+              [st, want](GVariant *, const GError *error) {
+                st->cooling.pending = false;
+                if (error) {
+                  report_error(st, _("Could not change Extreme Cooling"), error);
+                  delayed_switch_set(&st->cooling, st->cooling_state == 1);
+                } else {
+                  st->cooling_state = want ? 1 : 0;
+                  delayed_switch_set(&st->cooling, want);
+                }
+                cooling_page_sync(st);
+              });
+}
+
 void cooling_apply_state(AppState *st, int state) {
   st->cooling_state = state;
   if (!st->cooling.pending && state >= 0)
@@ -171,10 +174,11 @@ void cooling_apply_state(AppState *st, int state) {
 }
 
 void cooling_page_sync(AppState *st) {
-  if (!st->cooling.widget)
-    return;
   if (!st->daemon_available)
     st->cooling_state = -1; // the EC can only be read through the daemon
+  tray_update(st);
+  if (!st->cooling.widget)
+    return;
   gtk_widget_set_sensitive(GTK_WIDGET(st->cooling.widget),
                            st->daemon_available && !st->cooling.pending);
 

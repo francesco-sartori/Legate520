@@ -122,7 +122,21 @@ reaches the real `y520d` or the EC.
 | S2 | E2 | Run a build | Per-CPU bars move, no lag in the window |
 | S3 | E2 | Hotplug CPUs is not expected; disable SMT in BIOS once (optional) | Row count matches online CPUs, no crash |
 
-### 3.5 CLI
+### 3.5 Top bar icon and background mode
+
+| # | Env | Steps | Expected |
+|---|---|---|---|
+| T1 | E0 | `legate520 --background` with Run in Background off | Exits at once, no window |
+| T2 | E0 | Same with it on but no StatusNotifierWatcher | Hidden instance quits after ~15 s |
+| T3 | E0/E2 | Preferences → Run in Background on, close the window | Window hides, fan icon in the top bar, process keeps running |
+| T4 | E0/E2 | Icon menu → Extreme Cooling | Password prompt (E2); daemon state, checkmark and icon (solid disc) follow; again after ≥60 s turns it off |
+| T5 | E0/E2 | Icon menu → Open Legate 520, then click the app in the overview | Same window comes back each time, no second instance |
+| T6 | E2 | Start at Login on, log out and in | Icon appears without a window; `~/.config/autostart/<app id>.desktop` exists |
+| T7 | E0/E2 | Start at Login off / Run in Background off | Autostart file removed; closing the window quits |
+| T8 | E2 | While hidden, make a change fail (e.g. cancel the polkit prompt from the menu, or toggle twice within 10 s) | Desktop notification instead of a toast |
+| T9 | E0/E2 | Icon menu → Quit | Process exits, icon disappears |
+
+### 3.6 CLI
 
 | # | Env | Steps | Expected |
 |---|---|---|---|

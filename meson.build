@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 project('y520-center', 'cpp',
-  version : '0.1.0',
+  version : '0.2.0',
   license : 'GPL-3.0-or-later',
   meson_version : '>= 0.62',
   default_options : ['cpp_std=c++17', 'warning_level=2'],
@@ -91,6 +91,26 @@ configure_file(
   configuration : gui_service_conf,
   install_dir : get_option('datadir') / 'dbus-1' / 'services',
 )
+
+# Top bar icons (normal / Extreme Cooling on), see tools/generate-artwork.py.
+install_data('data/icons/' + app_id + '-symbolic.svg',
+  'data/icons/' + app_id + '-cooling-symbolic.svg',
+  install_dir : get_option('datadir') / 'icons' / 'hicolor' / 'symbolic' / 'apps',
+)
+
+# Settings (background mode). Also compiled into the build directory, so the
+# uninstalled app finds them with GSETTINGS_SCHEMA_DIR=build.
+install_data('data/' + app_id + '.gschema.xml',
+  install_dir : get_option('datadir') / 'glib-2.0' / 'schemas',
+)
+custom_target('gschemas.compiled',
+  input : 'data/' + app_id + '.gschema.xml',
+  output : 'gschemas.compiled',
+  command : [find_program('glib-compile-schemas'), '--strict',
+             '--targetdir=@OUTDIR@', '@CURRENT_SOURCE_DIR@/data'],
+  build_by_default : true,
+)
+gnome.post_install(glib_compile_schemas : true, gtk_update_icon_cache : true)
 
 install_data('data/icons/' + app_id + '.svg',
   install_dir : get_option('datadir') / 'icons' / 'hicolor' / 'scalable' / 'apps',

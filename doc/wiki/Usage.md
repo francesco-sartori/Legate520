@@ -28,6 +28,24 @@ See [[Keyboard]].
 - Live usage of every processor thread, refreshed every 2 seconds, in the
   **Usage** row.
 
+## Top bar icon and start at login
+
+Preferences (main menu, <kbd>Ctrl</kbd>+<kbd>,</kbd>), both off by default:
+
+- **Run in Background**: closing the window hides it; Legate 520 stays in the
+  top bar. The icon's menu has **Open Legate 520**, **Extreme Cooling** (a
+  checkmark, same password prompt as the switch) and **Quit**. The icon is a
+  fan, or a solid disc with the fan cut out while Extreme Cooling is on.
+  Errors that happen while the window is hidden show as notifications.
+- **Start at Login** (needs Run in Background): writes
+  `~/.config/autostart/io.github.francesco_sartori.Legate520.desktop`, which
+  runs `legate520 --background` at login. Turning it off removes the file.
+
+The icon needs a StatusNotifierItem host: on Ubuntu the AppIndicator
+extension (enabled by default); elsewhere, the "AppIndicator and
+KStatusNotifierItem Support" extension. Without one, a hidden instance quits
+after 15 seconds, and closing the window quits the app.
+
 ## Authorization
 
 A single polkit action (`io.github.francesco_sartori.Legate520.manage`, `auth_admin_keep`): the
@@ -38,4 +56,5 @@ password dialog is open.
 ## Keyboard shortcuts
 
 - <kbd>Ctrl</kbd>+<kbd>W</kbd> — close the window
-- <kbd>Ctrl</kbd>+<kbd>Q</kbd> — quit
+- <kbd>Ctrl</kbd>+<kbd>Q</kbd> — quit (also from the background)
+- <kbd>Ctrl</kbd>+<kbd>,</kbd> — Preferences

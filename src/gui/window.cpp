@@ -12,8 +12,15 @@ namespace {
 
 constexpr guint kTickSeconds = 2;
 
+bool window_visible(const AppState *st) {
+  return st->window && gtk_widget_get_visible(GTK_WIDGET(st->window));
+}
+
 gboolean on_tick(gpointer data) {
   auto *st = static_cast<AppState *>(data);
+  // Hidden in background mode: nothing to refresh until it is shown again.
+  if (!window_visible(st))
+    return G_SOURCE_CONTINUE;
   cooling_page_tick(st);
   battery_page_tick(st);
   keyboard_page_tick(st);
@@ -27,8 +34,40 @@ void on_window_destroy(GtkWidget *, gpointer data) {
     g_source_remove(st->tick_id);
     st->tick_id = 0;
   }
-  daemon_client_stop(st);
+  // The daemon client and the top bar icon outlive the window: forget every
+  // widget so late replies only update state.
   st->window = nullptr;
+  st->toasts = nullptr;
+  st->banner = nullptr;
+  st->cooling.widget = nullptr;
+  st->cooling_row = nullptr;
+  st->temperature_rows.clear();
+  st->cores_expander = nullptr;
+  st->conservation.widget = nullptr;
+  st->charge_row = nullptr;
+  st->state_row = nullptr;
+  st->power_mode_row = nullptr;
+  st->backlight_group = nullptr;
+  st->backlight.widget = nullptr;
+  st->cpu_rows.clear();
+  st->cpu_expander = nullptr;
+  background_window_changed(st);
+}
+
+void on_window_visible(GObject *, GParamSpec *, gpointer data) {
+  auto *st = static_cast<AppState *>(data);
+  if (window_visible(st))
+    on_tick(st); // refresh at once instead of waiting for the next tick
+  background_window_changed(st);
+}
+
+/* While the window is hidden, messages go to the desktop notifications. */
+void notify(AppState *st, const char *title, const char *body) {
+  GNotification *n = g_notification_new(title);
+  if (body)
+    g_notification_set_body(n, body);
+  g_application_send_notification(G_APPLICATION(st->app), "error", n);
+  g_object_unref(n);
 }
 
 struct ErrorDetails {
@@ -100,7 +139,9 @@ AdwActionRow *meter_row_new(const char *title, GtkLevelBar *bar, GtkLabel *label
 }
 
 void show_toast(AppState *st, const char *title) {
-  if (st->toasts)
+  if (!window_visible(st))
+    notify(st, title, nullptr);
+  else if (st->toasts)
     adw_toast_overlay_add_toast(st->toasts, adw_toast_new(title));
 }
 
@@ -127,7 +168,8 @@ void report_error(AppState *st, const char *what_failed, const GError *error) {
   g_error_free(copy);
   g_warning("%s: %s", what_failed, error->message);
 
-  if (!st->toasts) {
+  if (!window_visible(st) || !st->toasts) {
+    notify(st, what_failed, message);
     g_free(message);
     return;
   }
@@ -189,13 +231,24 @@ GtkWindow *main_window_new(AppState *st) {
                           window, G_CONNECT_DEFAULT);
   update_pattern_classes(style, nullptr, window);
 
-  // Read-only state until the daemon answers (it usually does at once).
+  g_signal_connect(window, "notify::visible", G_CALLBACK(on_window_visible), st);
+
+  // The daemon client runs since startup: show what it knows so far.
+  window_sync_banner(st);
   cooling_page_sync(st);
   battery_page_sync(st);
   keyboard_page_sync(st);
-  on_tick(st);
   st->tick_id = g_timeout_add_seconds(kTickSeconds, on_tick, st);
-
-  daemon_client_start(st);
+  background_window_changed(st);
   return window;
+}
+
+void window_sync_banner(AppState *st) {
+  if (!st->banner)
+    return;
+  adw_banner_set_title(st->banner,
+                       st->daemon_unsupported
+                           ? _("This laptop is not supported. Settings are read-only.")
+                           : _("System service is not running. Settings are read-only."));
+  adw_banner_set_revealed(st->banner, st->daemon_checked && !st->daemon_available);
 }

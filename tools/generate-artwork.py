@@ -8,10 +8,15 @@ Writes:
   src/gui/pattern-light.svg   seamless window background tile, light style
   src/gui/pattern-dark.svg    the same tile, dark style
   data/icons/io.github.francesco_sartori.Legate520.svg   app icon
+  data/icons/io.github.francesco_sartori.Legate520-symbolic.svg
+      top bar icon (the fan of the Cooling tab)
+  data/icons/io.github.francesco_sartori.Legate520-cooling-symbolic.svg
+      top bar icon while Extreme Cooling is on (solid disc, fan cut out)
 
 The output is deterministic (fixed random seed). Change the palettes below
 and run the script again to restyle the app.
 """
+import math
 import random
 from pathlib import Path
 
@@ -116,10 +121,48 @@ def icon_svg():
 '''
 
 
+# One blade of the 16 px symbolic fan (src/gui/icons/y520-fan-symbolic.svg),
+# as cubic Bezier points: start, then three points per segment.
+FAN_BLADE = [(8, 6.6), (6.4, 5.6), (5.6, 3.4), (6.4, 1.9), (7.2, 0.6), (9.4, 0.6),
+             (10.2, 1.6), (10.9, 2.6), (10.2, 4.4), (9.2, 5.4), (8.8, 5.9), (8.5, 6.3),
+             (8, 6.6)]
+
+
+def blade_path(degrees, scale):
+    """The blade rotated and scaled around the icon centre, as path data.
+    Transforms are applied to the points: symbolic icons are recoloured by
+    overriding fills, so the cut-out variant can't use masks or <use>."""
+    a = math.radians(degrees)
+    c, s = math.cos(a), math.sin(a)
+
+    def tr(p):
+        x, y = (p[0] - 8) * scale, (p[1] - 8) * scale
+        return f"{8 + x * c - y * s:.2f} {8 + x * s + y * c:.2f}"
+
+    pts = [tr(p) for p in FAN_BLADE]
+    segs = " ".join("C " + " ".join(pts[i:i + 3]) for i in range(1, len(pts), 3))
+    return f"M {pts[0]} {segs} Z"
+
+
+def tray_icon_svg(cooling):
+    blades = [blade_path(k * 120, 0.82 if cooling else 1.0) for k in range(3)]
+    if cooling:
+        disc = "M 0 8 A 8 8 0 1 0 16 8 A 8 8 0 1 0 0 8 Z"
+        body = f'<path fill-rule="evenodd" d="{disc} {" ".join(blades)}"/>'
+    else:
+        body = "".join(f'<path d="{b}"/>' for b in blades) + '<circle cx="8" cy="8" r="1.6"/>'
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <g fill="#222222">{body}</g>
+</svg>
+'''
+
+
 def main():
     for style in PALETTES:
         (ROOT / "src/gui" / f"pattern-{style}.svg").write_text(pattern_svg(style))
     (ROOT / "data/icons" / f"{APP_ID}.svg").write_text(icon_svg())
+    (ROOT / "data/icons" / f"{APP_ID}-symbolic.svg").write_text(tray_icon_svg(False))
+    (ROOT / "data/icons" / f"{APP_ID}-cooling-symbolic.svg").write_text(tray_icon_svg(True))
 
 
 if __name__ == "__main__":

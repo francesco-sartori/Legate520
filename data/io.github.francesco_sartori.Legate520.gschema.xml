@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<schemalist gettext-domain="y520-center">
+  <schema id="io.github.francesco_sartori.Legate520" path="/io/github/francesco_sartori/Legate520/">
+    <key name="run-in-background" type="b">
+      <default>false</default>
+      <summary>Run in background</summary>
+      <description>Keep running with an icon in the top bar after the window is closed.</description>
+    </key>
+    <key name="start-at-login" type="b">
+      <default>false</default>
+      <summary>Start at login</summary>
+      <description>Start in the background when the user logs in. Only applies while run-in-background is enabled.</description>
+    </key>
+  </schema>
+</schemalist>

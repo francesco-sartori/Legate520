@@ -26,13 +26,9 @@ constexpr int kWriteTimeoutMs = 120000;
  * the EC of the Y520-15IKBN). */
 void set_daemon_available(AppState *st, bool available, bool unsupported = false) {
   st->daemon_available = available;
-  if (st->banner) {
-    adw_banner_set_title(st->banner,
-                         unsupported
-                             ? _("This laptop is not supported. Settings are read-only.")
-                             : _("System service is not running. Settings are read-only."));
-    adw_banner_set_revealed(st->banner, !available);
-  }
+  st->daemon_checked = true;
+  st->daemon_unsupported = unsupported;
+  window_sync_banner(st);
   cooling_page_sync(st);
   battery_page_sync(st);
   keyboard_page_sync(st);

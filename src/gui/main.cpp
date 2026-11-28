@@ -29,6 +29,7 @@
 
 #include "app-state.h"
 #include "config.h"
+#include "daemon-client.h"
 
 namespace {
 
@@ -61,22 +62,63 @@ void on_quit(GSimpleAction *, GVariant *, gpointer data) {
   g_application_quit(G_APPLICATION(st->app));
 }
 
+void on_preferences(GSimpleAction *, GVariant *, gpointer data) {
+  preferences_show(static_cast<AppState *>(data));
+}
+
 void on_startup(GApplication *app, gpointer data) {
+  auto *st = static_cast<AppState *>(data);
   const GActionEntry actions[] = {
       {"about", on_about, nullptr, nullptr, nullptr, {0, 0, 0}},
+      {"preferences", on_preferences, nullptr, nullptr, nullptr, {0, 0, 0}},
       {"quit", on_quit, nullptr, nullptr, nullptr, {0, 0, 0}},
   };
   g_action_map_add_action_entries(G_ACTION_MAP(app), actions, G_N_ELEMENTS(actions), data);
 
   const char *quit_accels[] = {"<Control>q", nullptr};
   const char *close_accels[] = {"<Control>w", nullptr};
+  const char *preferences_accels[] = {"<Control>comma", nullptr};
   gtk_application_set_accels_for_action(GTK_APPLICATION(app), "app.quit", quit_accels);
   gtk_application_set_accels_for_action(GTK_APPLICATION(app), "window.close", close_accels);
+  gtk_application_set_accels_for_action(GTK_APPLICATION(app), "app.preferences",
+                                        preferences_accels);
+
+  // The daemon state is needed by the top bar icon even without a window.
+  daemon_client_start(st);
+  background_init(st);
+}
+
+void on_shutdown(GApplication *, gpointer data) {
+  auto *st = static_cast<AppState *>(data);
+  background_shutdown(st);
+  daemon_client_stop(st);
+}
+
+/* --background: start in the top bar without a window (used at login). */
+gint on_handle_local_options(GApplication *app, GVariantDict *options, gpointer data) {
+  auto *st = static_cast<AppState *>(data);
+  if (!g_variant_dict_contains(options, "background"))
+    return -1;
+  GError *error = nullptr;
+  if (!g_application_register(app, nullptr, &error)) {
+    g_printerr("%s\n", error->message);
+    g_error_free(error);
+    return 1;
+  }
+  if (g_application_get_is_remote(app))
+    return 0; // already running: leave it as it is
+  st->start_hidden = true;
+  return -1;
 }
 
 void on_activate(GApplication *app, gpointer data) {
   auto *st = static_cast<AppState *>(data);
   st->app = ADW_APPLICATION(app);
+  if (st->start_hidden) {
+    st->start_hidden = false;
+    // With background mode off there is nothing to show: the app exits.
+    return;
+  }
   if (!st->window)
     main_window_new(st);
   gtk_window_present(st->window);
@@ -93,7 +135,15 @@ int main(int argc, char **argv) {
   AppState st;
   AdwApplication *app = adw_application_new(APP_ID, G_APPLICATION_DEFAULT_FLAGS);
   st.app = app;
+  const GOptionEntry options[] = {
+      {"background", 0, 0, G_OPTION_ARG_NONE, nullptr,
+       N_("Start in the top bar without opening a window"), nullptr},
+      {nullptr, 0, 0, G_OPTION_ARG_NONE, nullptr, nullptr, nullptr},
+  };
+  g_application_add_main_option_entries(G_APPLICATION(app), options);
+  g_signal_connect(app, "handle-local-options", G_CALLBACK(on_handle_local_options), &st);
   g_signal_connect(app, "startup", G_CALLBACK(on_startup), &st);
+  g_signal_connect(app, "shutdown", G_CALLBACK(on_shutdown), &st);
   g_signal_connect(app, "activate", G_CALLBACK(on_activate), &st);
   int status = g_application_run(G_APPLICATION(app), argc, argv);
   g_object_unref(app);

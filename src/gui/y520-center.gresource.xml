@@ -7,6 +7,7 @@
     <file preprocess="xml-stripblanks">ui/page-keyboard.ui</file>
     <file preprocess="xml-stripblanks">ui/page-system.ui</file>
     <file preprocess="xml-stripblanks">ui/extreme-cooling-dialog.ui</file>
+    <file preprocess="xml-stripblanks">ui/preferences-dialog.ui</file>
     <file>style.css</file>
     <file preprocess="xml-stripblanks">pattern-light.svg</file>
     <file preprocess="xml-stripblanks">pattern-dark.svg</file>

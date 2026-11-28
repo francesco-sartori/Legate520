@@ -2,8 +2,8 @@
 Name=Legate 520
 Comment=Control cooling, battery and keyboard settings of the Lenovo Legion Y520
 # Translators: search terms to find this application. Do NOT translate or localize the semicolons. The list MUST also end with a semicolon.
-Keywords=fan;cooling;temperature;battery;conservation;keyboard;backlight;lenovo;legion;
-Exec=y520-center
+Keywords=legate520;fan;cooling;temperature;battery;conservation;keyboard;backlight;lenovo;legion;
+Exec=legate520
 Icon=io.github.francesco_sartori.Legate520
 Terminal=false
 Type=Application

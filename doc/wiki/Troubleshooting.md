@@ -40,10 +40,11 @@ The unit was installed into the multiarch directory
 sudo systemctl daemon-reload
 ```
 
-## The keyboard's High level changes nothing
+## The app can't set the keyboard to High
 
-Expected on this machine: sysfs exposes `max_brightness=1` (see
-[[Keyboard]]). Use Fn+Space for the firmware's High level.
+Expected on this machine: the kernel only exposes on/off (see
+[[Keyboard]]). Turning the backlight on from the app gives Low; use Fn+Space
+for High.
 
 ## Daemon logs
 

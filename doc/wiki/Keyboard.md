@@ -1,16 +1,20 @@
 # Keyboard
 
-The Y520's white backlight, with the three firmware levels (the same as
-Fn+Space): Off / Low / High.
+The Y520's white backlight: a switch turns it on or off and follows
+Fn+Space. The keyboard itself has three levels (Off / Low / High); use
+Fn+Space to choose Low or High.
 
 ## Technical details
 
 - sysfs: `/sys/class/leds/platform::kbd_backlight/brightness`.
-- This Y520 exposes `max_brightness=1` through sysfs, so the kernel clamps
-  level 2 to 1 when writing: **Low and High look the same when set from
-  software**. Only Fn+Space sets the real High level, in firmware.
-- The app offers all three levels, like the physical keyboard, and explains
-  this in the description of the **Keyboard** tab.
+- This Y520 exposes `max_brightness=1` through sysfs: Off reads 0, **Low and
+  High both read 1** (measured with Fn+Space; UPower and the ideapad debugfs
+  `HALS` word show the same on/off bit). Writing 2 is clamped to 1, so
+  software can only set Low; only Fn+Space sets High, in firmware.
+- The firmware applies a write 15-30 ms later; the daemon re-reads for up to
+  500 ms before it reports a failed write.
+- So the app shows an on/off switch instead of a level menu, and refreshes it
+  every 2 s to follow Fn+Space.
 
 ## CLI
 

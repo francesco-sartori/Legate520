@@ -16,6 +16,7 @@ gboolean on_tick(gpointer data) {
   auto *st = static_cast<AppState *>(data);
   cooling_page_tick(st);
   battery_page_tick(st);
+  keyboard_page_tick(st);
   system_page_tick(st);
   return G_SOURCE_CONTINUE;
 }

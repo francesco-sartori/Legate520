@@ -36,5 +36,5 @@ sudo systemctl enable --now y520d
 ```sh
 systemctl status y520d --no-pager
 sudo y520-cli check      # ioperm OK + 0xBD read on a real 80WK
-y520-center
+legate520
 ```

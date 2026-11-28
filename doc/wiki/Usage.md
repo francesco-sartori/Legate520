@@ -18,7 +18,8 @@
 
 ## Keyboard
 
-Off / Low / High (the firmware levels; Fn+Space does the same).
+Backlight on/off; the switch follows Fn+Space. Use Fn+Space to choose Low or
+High brightness.
 See [[Keyboard]].
 
 ## System

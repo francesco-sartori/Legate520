@@ -81,6 +81,17 @@ metainfo_file = i18n.merge_file(
   install_dir : get_option('datadir') / 'metainfo',
 )
 
+# Session D-Bus activation for the GUI: the desktop file has
+# DBusActivatable=true, so GNOME starts the app through this file.
+gui_service_conf = configuration_data()
+gui_service_conf.set('bindir', get_option('prefix') / get_option('bindir'))
+configure_file(
+  input : 'data/' + app_id + '.service.in',
+  output : app_id + '.service',
+  configuration : gui_service_conf,
+  install_dir : get_option('datadir') / 'dbus-1' / 'services',
+)
+
 install_data('data/icons/' + app_id + '.svg',
   install_dir : get_option('datadir') / 'icons' / 'hicolor' / 'scalable' / 'apps',
 )

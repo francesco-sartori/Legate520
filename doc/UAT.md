@@ -73,7 +73,7 @@ dbus-daemon --config-file="$S/bus.conf" --fork --print-address=1 --print-pid=1 >
 export DBUS_SYSTEM_BUS_ADDRESS=$(head -1 "$S/bus.txt")
 [ "$(id -u)" -ne 0 ] || { echo "Do not run E0 as root"; exit 1; }
 Y520_DRY=1 build/src/daemon/y520d &      # dry daemon, unprivileged
-build/src/gui/y520-center &              # GUI talks to the dry daemon
+build/src/gui/legate520 &                # GUI talks to the dry daemon
 # Helper: c GetExtremeCooling / c SetExtremeCooling true
 c() { gdbus call --system -d io.github.francesco_sartori.Legate520 -o /io/github/francesco_sartori/Legate520 -m "io.github.francesco_sartori.Legate520.$@"; }
 # Teardown: kill %1 %2; kill "$(sed -n 2p "$S/bus.txt")"
@@ -110,8 +110,8 @@ reaches the real `y520d` or the EC.
 
 | # | Env | Steps | Expected |
 |---|---|---|---|
-| K1 | E2 | Set each level offered | Backlight changes; file matches |
-| K2 | E2 | Change level with **Fn+Space** while the app is open | App updates within ~2 s and does not fight the change |
+| K1 | E2 | Turn the backlight switch off and on a few times | Backlight changes, no error; file matches (0 off, 1 on) |
+| K2 | E2 | Cycle Off/Low/High with **Fn+Space** while the app is open | Switch follows within ~2 s (on for Low and High) and does not fight the change |
 | K3 | E2 | Lid closed/open, suspend/resume, then read the level | App and hardware agree |
 
 ### 3.4 System tab

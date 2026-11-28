@@ -26,7 +26,7 @@ Before finishing a change: the build must have **zero warnings**
 | `src/ec/Y520EC.{h,cpp}` | EC access via IO ports `0x66`/`0x62`; register `0xBD` (`0x40` on, `0x00` off). Used by the CLI and the tests |
 | `src/cli/y520-cli.cpp` | `y520-cli` command-line tool |
 | `src/daemon/y520d.cpp` | `y520d`, system D-Bus service `io.github.francesco_sartori.Legate520` at `/io/github/francesco_sartori/Legate520` (also the legacy `org.lenovo.Y520` at `/org/lenovo/Y520`, same API), polkit action `io.github.francesco_sartori.Legate520.manage` |
-| `src/gui/` | `y520-center` app: `main.cpp` (app, actions, About), `window.cpp` (window, toasts, errors, widget helpers), `daemon-client.cpp` (async D-Bus), `sysfs.cpp` (read-only hardware info), `page-*.cpp` (one per tab), `ui/*.ui` + `style.css` + `icons/` bundled in a GResource |
+| `src/gui/` | `legate520` app (alias `y520-center`): `main.cpp` (app, actions, About), `window.cpp` (window, toasts, errors, widget helpers), `daemon-client.cpp` (async D-Bus), `sysfs.cpp` (read-only hardware info), `page-*.cpp` (one per tab), `ui/*.ui` + `style.css` + `icons/` bundled in a GResource |
 | `data/` | polkit policy, D-Bus config, systemd unit, udev rule, `.desktop.in`, `.metainfo.xml.in`, app icon |
 | `po/` | gettext; English is the source language |
 | `tests/` | dry-run EC test |

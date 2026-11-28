@@ -36,9 +36,10 @@ The page also shows the charge, the charging state and the active
 
 ### Keyboard
 
-Off / Low / High, the three firmware levels (Fn+Space does the same).
-Note: this Y520 exposes `max_brightness=1` through sysfs, so Low and High
-look the same when set from software; only the firmware sets the real High.
+A switch that turns the white backlight on or off and follows Fn+Space.
+The keyboard has three levels (Off / Low / High), but this Y520 only tells
+the system whether the light is on: Low and High read the same, and software
+can only set Low. Use Fn+Space to choose Low or High.
 
 ![Keyboard](doc/screenshots/keyboard.png)
 
@@ -81,9 +82,10 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 > `--prefix=/usr` is required: D-Bus, polkit and systemd only read paths
 > under `/usr` (with `/usr/local` the daemon does not register).
 
-Install locations: binaries to `bindir` (`y520-cli`, `y520d`, `y520-center`),
+Install locations: binaries to `bindir` (`y520-cli`, `y520d`, `legate520`, plus a `y520-center` alias),
 the policy to `/usr/share/polkit-1/actions`, the D-Bus config to
-`/usr/share/dbus-1/system.d`, the service to `/usr/lib/systemd/system`, the
+`/usr/share/dbus-1/system.d`, the GUI's session D-Bus activation file to
+`/usr/share/dbus-1/services`, the service to `/usr/lib/systemd/system`, the
 udev rule to `/usr/lib/udev/rules.d`, the `.desktop` file to `applications`,
 the icon to `icons/hicolor` and the metainfo to `metainfo`.
 
@@ -159,7 +161,7 @@ Exit codes: 0 ok, 1 error, 2 unsupported.
 ## GUI usage
 
 ```sh
-y520-center
+legate520
 ```
 
 Single polkit authorization (`io.github.francesco_sartori.Legate520.manage`, `auth_admin_keep`):
@@ -169,8 +171,8 @@ and keyboard for the rest of the session.
 ## Keyboard note
 
 The verified Y520-15IKBN uses `platform::kbd_backlight` (white; the firmware
-offers 3 levels with Fn+Space but sysfs exposes `max_brightness=1`, so Low
-and High look the same from software) and does **not** need the udev rule:
+offers 3 levels with Fn+Space but sysfs exposes `max_brightness=1`: Low and
+High both read 1, also in UPower and the ideapad debugfs status) and does **not** need the udev rule:
 `lsusb | grep 048d` shows nothing. The `10-y520-kbd.rules` rule only grants
 `0666` + `uaccess` to `048d:c963/c965` in case another Y520 variant exposes
 the ITE device.

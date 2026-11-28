@@ -8,17 +8,15 @@
       <object class="AdwPreferencesGroup" id="backlight_group">
         <property name="title" translatable="yes">Backlight</property>
         <child>
-          <object class="AdwComboRow" id="brightness_row">
-            <property name="title" translatable="yes">Brightness</property>
-            <property name="model">
-              <object class="GtkStringList">
-                <items>
-                  <item translatable="yes" context="keyboard backlight">Off</item>
-                  <item translatable="yes" context="keyboard backlight">Low</item>
-                  <item translatable="yes" context="keyboard backlight">High</item>
-                </items>
+          <object class="AdwActionRow" id="backlight_row">
+            <property name="title" translatable="yes">Keyboard Backlight</property>
+            <property name="subtitle" translatable="yes">Use Fn+Space to choose Low or High brightness</property>
+            <property name="activatable-widget">backlight_switch</property>
+            <child type="suffix">
+              <object class="GtkSwitch" id="backlight_switch">
+                <property name="valign">center</property>
               </object>
-            </property>
+            </child>
           </object>
         </child>
       </object>

@@ -1,4 +1,4 @@
-# Module C-gui: y520-center (GTK4 + libadwaita + gio).
+# Module C-gui: legate520 (formerly y520-center) (GTK4 + libadwaita + gio).
 # Talks to the daemon over D-Bus; reads sysfs directly for information.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -25,7 +25,7 @@ gui_version_args = [
   '-DADW_VERSION_MAX_ALLOWED=ADW_VERSION_1_5',
 ]
 
-y520_center = executable('y520-center',
+legate520_gui = executable('legate520',
   files(
     'main.cpp',
     'window.cpp',
@@ -41,4 +41,10 @@ y520_center = executable('y520-center',
   cpp_args : gui_version_args,
   dependencies : [gtk4, adwaita, gio, gio_unix],
   install : true,
+)
+
+# Compatibility alias: the GUI binary was called y520-center before 0.1.0.
+install_symlink('y520-center',
+  pointing_to : 'legate520',
+  install_dir : get_option('bindir'),
 )

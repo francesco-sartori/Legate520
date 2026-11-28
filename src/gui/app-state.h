@@ -62,10 +62,7 @@ struct AppState {
 
   // Keyboard page.
   AdwPreferencesGroup *backlight_group = nullptr;
-  AdwComboRow *brightness_row = nullptr;
-  bool brightness_guard = false;
-  bool brightness_pending = false;
-  guint brightness_level = 0; // last confirmed level
+  DelayedSwitch backlight; // on/off; Low/High only via Fn+Space
 
   // System page.
   struct CpuRow {
@@ -87,6 +84,7 @@ GtkWidget *system_page_new(AppState *st);
 /* Periodic refresh (every 2 s) of live values. */
 void cooling_page_tick(AppState *st);
 void battery_page_tick(AppState *st);
+void keyboard_page_tick(AppState *st);
 void system_page_tick(AppState *st);
 
 /* Called when the daemon appears or disappears, or reports a change. */

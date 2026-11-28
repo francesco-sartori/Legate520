@@ -432,6 +432,67 @@ static bool kbd_get(long& level, long& max) {
     return read_int_file(KBD_BRIGHTNESS, level) && read_int_file(KBD_MAX, max);
 }
 
+static bool kbd_level(long& level) {
+    long max = 0;
+    return kbd_get(level, max);
+}
+
+// The firmware applies sysfs writes asynchronously: on the 80WK the keyboard
+// backlight reads back its old value for 15-30 ms after a successful write
+// (measured 2026-11-28). Re-read for a while before declaring the write
+// failed, without blocking the main loop.
+constexpr guint VERIFY_INTERVAL_MS = 20;
+constexpr int VERIFY_ATTEMPTS = 25; // ~500 ms
+
+struct PendingVerify {
+    GDBusMethodInvocation* inv; // owned reference
+    bool (*get)(long&);
+    long want;
+    std::string log_message;
+    int attempts_left;
+};
+
+// Returns true when the value matched (and answers the call).
+static bool verify_once(PendingVerify* v) {
+    long current = -1;
+    if (v->get(current) && current == v->want) {
+        g_log("y520d", G_LOG_LEVEL_INFO, "%s", v->log_message.c_str());
+        g_dbus_method_invocation_return_value(v->inv, nullptr);
+        return true;
+    }
+    if (--v->attempts_left > 0)
+        return false;
+    g_log("y520d", G_LOG_LEVEL_WARNING, "read-back failed: wanted %ld, read %ld",
+          v->want, current);
+    g_dbus_method_invocation_return_error(v->inv, G_DBUS_ERROR, G_DBUS_ERROR_FAILED,
+                                          "Read-back verification failed");
+    return true;
+}
+
+static void free_verify(gpointer data) {
+    auto* v = static_cast<PendingVerify*>(data);
+    g_object_unref(v->inv);
+    delete v;
+}
+
+static gboolean on_verify_timeout(gpointer data) {
+    return verify_once(static_cast<PendingVerify*>(data)) ? G_SOURCE_REMOVE
+                                                          : G_SOURCE_CONTINUE;
+}
+
+// Answers `inv` once `get` reads `want`, or with an error after ~500 ms.
+static void verify_then_reply(GDBusMethodInvocation* inv, bool (*get)(long&), long want,
+                              std::string log_message) {
+    auto* v = new PendingVerify{G_DBUS_METHOD_INVOCATION(g_object_ref(inv)), get, want,
+                                std::move(log_message), VERIFY_ATTEMPTS};
+    if (verify_once(v)) {
+        free_verify(v);
+        return;
+    }
+    g_timeout_add_full(G_PRIORITY_DEFAULT, VERIFY_INTERVAL_MS, on_verify_timeout, v,
+                       free_verify);
+}
+
 static void set_conservation(GDBusMethodInvocation* inv, bool on, const char* sender) {
     long want = on ? 1 : 0;
     if (ec::is_dry()) {
@@ -449,15 +510,9 @@ static void set_conservation(GDBusMethodInvocation* inv, bool on, const char* se
             return;
         }
     }
-    long verify = -1;
-    if (!conservation_get(verify) || verify != want) {
-        g_dbus_method_invocation_return_error(inv, G_DBUS_ERROR, G_DBUS_ERROR_FAILED,
-                                              "Read-back verification failed");
-        return;
-    }
-    g_log("y520d", G_LOG_LEVEL_INFO, "Conservation -> %s (by %s)", on ? "on" : "off",
-          sender);
-    g_dbus_method_invocation_return_value(inv, nullptr);
+    char* msg = g_strdup_printf("Conservation -> %s (by %s)", on ? "on" : "off", sender);
+    verify_then_reply(inv, conservation_get, want, msg);
+    g_free(msg);
 }
 
 static void set_kbd_backlight(GDBusMethodInvocation* inv, guint32 level,
@@ -476,14 +531,9 @@ static void set_kbd_backlight(GDBusMethodInvocation* inv, guint32 level,
                                               "Could not write kbd_backlight");
         return;
     }
-    long verify = -1;
-    if (!kbd_get(verify, maxv) || verify != want) {
-        g_dbus_method_invocation_return_error(inv, G_DBUS_ERROR, G_DBUS_ERROR_FAILED,
-                                              "Read-back verification failed");
-        return;
-    }
-    g_log("y520d", G_LOG_LEVEL_INFO, "KbdBacklight -> %ld (by %s)", want, sender);
-    g_dbus_method_invocation_return_value(inv, nullptr);
+    char* msg = g_strdup_printf("KbdBacklight -> %ld (by %s)", want, sender);
+    verify_then_reply(inv, kbd_level, want, msg);
+    g_free(msg);
 }
 
 // Runs an authorized write. Each branch answers r->inv exactly once.

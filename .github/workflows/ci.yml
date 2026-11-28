@@ -1,0 +1,40 @@
+# CI: build + tests on every push/PR (Ubuntu 24.04 LTS).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build g++ pkg-config \
+            libgtk-4-dev libadwaita-1-dev libglib2.0-dev dpkg-dev \
+            gettext desktop-file-utils appstream
+
+      - name: Configure
+        run: meson setup build --prefix=/usr --buildtype=release
+
+      - name: Build
+        run: ninja -C build
+
+      - name: Tests (dry run, no hardware)
+        run: meson test -C build --print-errorlogs
+
+      - name: Validate .deb packaging
+        run: ./packaging/mkdeb.sh 0.0.0-ci
+
+      - name: Upload CI .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: legate520-ci-deb
+          path: packaging/out/*.deb
+          if-no-files-found: error

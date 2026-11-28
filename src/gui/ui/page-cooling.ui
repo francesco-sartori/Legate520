@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface domain="y520-center">
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <object class="AdwPreferencesPage" id="page">
+    <child>
+      <object class="AdwPreferencesGroup">
+        <property name="title" translatable="yes">Fans</property>
+        <property name="description" translatable="yes">Extreme Cooling runs the fans at full speed. Use it only for short periods, as it shortens the lifespan of the fans.</property>
+        <child>
+          <object class="AdwActionRow" id="cooling_row">
+            <property name="title" translatable="yes">Extreme Cooling</property>
+            <property name="activatable-widget">cooling_switch</property>
+            <child type="suffix">
+              <object class="GtkSwitch" id="cooling_switch">
+                <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="learn_more_row">
+            <property name="title" translatable="yes">About Extreme Cooling</property>
+            <property name="activatable">True</property>
+            <child type="suffix">
+              <object class="GtkImage">
+                <property name="icon-name">go-next-symbolic</property>
+                <property name="accessible-role">presentation</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup" id="temperatures_group">
+        <property name="title" translatable="yes">Temperatures</property>
+      </object>
+    </child>
+  </object>
+</interface>

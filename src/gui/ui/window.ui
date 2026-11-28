@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface domain="y520-center">
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <menu id="primary_menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_About Legate 520</attribute>
+        <attribute name="action">app.about</attribute>
+      </item>
+    </section>
+  </menu>
+  <object class="AdwApplicationWindow" id="window">
+    <property name="title">Legate 520</property>
+    <property name="default-width">640</property>
+    <property name="default-height">720</property>
+    <property name="width-request">360</property>
+    <property name="height-request">294</property>
+    <style>
+      <class name="patterned"/>
+    </style>
+    <property name="content">
+      <object class="AdwToastOverlay" id="toast_overlay">
+        <property name="child">
+          <object class="AdwToolbarView">
+            <child type="top">
+              <object class="AdwHeaderBar" id="header_bar">
+                <property name="title-widget">
+                  <object class="AdwViewSwitcher">
+                    <property name="stack">stack</property>
+                    <property name="policy">wide</property>
+                  </object>
+                </property>
+                <child type="end">
+                  <object class="GtkMenuButton">
+                    <property name="primary">True</property>
+                    <property name="icon-name">open-menu-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Main Menu</property>
+                    <property name="menu-model">primary_menu</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child type="top">
+              <object class="AdwBanner" id="banner">
+                <property name="title" translatable="yes">System service is not running. Settings are read-only.</property>
+              </object>
+            </child>
+            <property name="content">
+              <object class="AdwViewStack" id="stack"/>
+            </property>
+            <child type="bottom">
+              <object class="AdwViewSwitcherBar" id="switcher_bar">
+                <property name="stack">stack</property>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+    <child>
+      <object class="AdwBreakpoint">
+        <condition>max-width: 550sp</condition>
+        <setter object="switcher_bar" property="reveal">True</setter>
+        <setter object="header_bar" property="title-widget"/>
+      </object>
+    </child>
+  </object>
+</interface>

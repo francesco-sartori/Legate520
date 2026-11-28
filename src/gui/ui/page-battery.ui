@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface domain="y520-center">
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <object class="AdwPreferencesPage" id="page">
+    <child>
+      <object class="AdwPreferencesGroup">
+        <property name="title" translatable="yes">Charging</property>
+        <child>
+          <object class="AdwActionRow" id="conservation_row">
+            <property name="title" translatable="yes">Battery Conservation</property>
+            <property name="subtitle" translatable="yes">Stops charging at about 60% to extend battery lifespan</property>
+            <property name="activatable-widget">conservation_switch</property>
+            <child type="suffix">
+              <object class="GtkSwitch" id="conservation_switch">
+                <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup">
+        <property name="title" translatable="yes">Status</property>
+        <child>
+          <object class="AdwActionRow" id="charge_row">
+            <property name="title" translatable="yes">Charge</property>
+            <property name="subtitle">—</property>
+            <style>
+              <class name="property"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="state_row">
+            <property name="title" translatable="yes">State</property>
+            <property name="subtitle">—</property>
+            <style>
+              <class name="property"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="power_mode_row">
+            <property name="title" translatable="yes">Power Mode</property>
+            <property name="subtitle">—</property>
+            <style>
+              <class name="property"/>
+            </style>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

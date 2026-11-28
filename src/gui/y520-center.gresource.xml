@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/francesco_sartori/Legate520">
+    <file preprocess="xml-stripblanks">ui/window.ui</file>
+    <file preprocess="xml-stripblanks">ui/page-cooling.ui</file>
+    <file preprocess="xml-stripblanks">ui/page-battery.ui</file>
+    <file preprocess="xml-stripblanks">ui/page-keyboard.ui</file>
+    <file preprocess="xml-stripblanks">ui/page-system.ui</file>
+    <file preprocess="xml-stripblanks">ui/extreme-cooling-dialog.ui</file>
+    <file>style.css</file>
+    <file preprocess="xml-stripblanks">pattern-light.svg</file>
+    <file preprocess="xml-stripblanks">pattern-dark.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/y520-fan-symbolic.svg">icons/y520-fan-symbolic.svg</file>
+  </gresource>
+</gresources>

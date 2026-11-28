@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Text adapted from the information page of ExtremeCooling4Linux
+     (mainui.glade, GPL-3.0, Alberto Vicente aka Odin). -->
+<interface domain="y520-center">
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <object class="AdwDialog" id="dialog">
+    <property name="title" translatable="yes">About Extreme Cooling</property>
+    <property name="content-width">480</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar"/>
+        </child>
+        <property name="content">
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="propagate-natural-height">True</property>
+            <property name="child">
+              <object class="GtkBox">
+                <property name="orientation">vertical</property>
+                <property name="spacing">12</property>
+                <property name="margin-top">6</property>
+                <property name="margin-bottom">24</property>
+                <property name="margin-start">24</property>
+                <property name="margin-end">24</property>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">Extreme Cooling is a special fan mode supported by Lenovo Legion laptops. It increases the cooling performance of the laptop and lowers its temperature. Lenovo only supports it on Windows, through its Lenovo Nerve Sense program.</property>
+                    <property name="wrap">True</property>
+                    <property name="xalign">0</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">ExtremeCooling4Linux was created to enable this feature on Linux, and Legate 520 builds on its work. It has only been tested on the Lenovo Legion Y520, but it should also work on similar models such as the Lenovo Legion Y720.</property>
+                    <property name="wrap">True</property>
+                    <property name="xalign">0</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">This program comes with no warranty; use it at your own risk. Enable Extreme Cooling only for short periods, as it can shorten the lifespan of the fans, and do not use it on laptops without Extreme Cooling support from Lenovo.</property>
+                    <property name="wrap">True</property>
+                    <property name="xalign">0</property>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

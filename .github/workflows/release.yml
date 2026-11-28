@@ -1,0 +1,36 @@
+# Release: when a v* tag is pushed (e.g. v0.1.0), build the .deb
+# and attach it to the GitHub Release automatically.
+# Local usage:  git tag v0.1.0 && git push origin v0.1.0
+name: Release .deb
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build g++ pkg-config \
+            libgtk-4-dev libadwaita-1-dev libglib2.0-dev dpkg-dev \
+            gettext desktop-file-utils appstream
+
+      - name: Build .deb (version = tag without the v)
+        run: ./packaging/mkdeb.sh "${GITHUB_REF_NAME#v}"
+
+      - name: Publish Release with .deb
+        uses: softprops/action-gh-release@v2
+        with:
+          files: packaging/out/*.deb
+          generate_release_notes: true

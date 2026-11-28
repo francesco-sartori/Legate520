@@ -1,0 +1,15 @@
+[Unit]
+Description=Legate 520 daemon for the Lenovo Legion Y520 (D-Bus io.github.francesco_sartori.Legate520)
+After=dbus.service
+Requires=dbus.service
+
+[Service]
+Type=dbus
+BusName=io.github.francesco_sartori.Legate520
+ExecStart=/usr/bin/y520d
+Restart=on-failure
+CapabilityBoundingSet=CAP_SYS_RAWIO
+AmbientCapabilities=CAP_SYS_RAWIO
+
+[Install]
+WantedBy=multi-user.target

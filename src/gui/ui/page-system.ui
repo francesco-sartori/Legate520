@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface domain="y520-center">
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <object class="AdwPreferencesPage" id="page">
+    <child>
+      <object class="AdwPreferencesGroup">
+        <property name="title" translatable="yes">Device</property>
+        <child>
+          <object class="AdwActionRow" id="product_name_row">
+            <property name="title" translatable="yes">Model</property>
+            <property name="subtitle-selectable">True</property>
+            <style><class name="property"/></style>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="product_version_row">
+            <property name="title" translatable="yes">Version</property>
+            <property name="subtitle-selectable">True</property>
+            <style><class name="property"/></style>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="sys_vendor_row">
+            <property name="title" translatable="yes">Manufacturer</property>
+            <property name="subtitle-selectable">True</property>
+            <style><class name="property"/></style>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup">
+        <property name="title" translatable="yes">Firmware</property>
+        <child>
+          <object class="AdwActionRow" id="bios_version_row">
+            <property name="title" translatable="yes">Version</property>
+            <property name="subtitle-selectable">True</property>
+            <style><class name="property"/></style>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="bios_date_row">
+            <property name="title" translatable="yes">Release Date</property>
+            <property name="subtitle-selectable">True</property>
+            <style><class name="property"/></style>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="bios_vendor_row">
+            <property name="title" translatable="yes">Vendor</property>
+            <property name="subtitle-selectable">True</property>
+            <style><class name="property"/></style>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup">
+        <property name="title" translatable="yes">Motherboard</property>
+        <child>
+          <object class="AdwActionRow" id="board_name_row">
+            <property name="title" translatable="yes">Model</property>
+            <property name="subtitle-selectable">True</property>
+            <style><class name="property"/></style>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="board_version_row">
+            <property name="title" translatable="yes">Version</property>
+            <property name="subtitle-selectable">True</property>
+            <style><class name="property"/></style>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="board_vendor_row">
+            <property name="title" translatable="yes">Manufacturer</property>
+            <property name="subtitle-selectable">True</property>
+            <style><class name="property"/></style>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup">
+        <property name="title" translatable="yes">Processor</property>
+        <child>
+          <object class="AdwExpanderRow" id="cpu_expander">
+            <property name="title" translatable="yes">Usage</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

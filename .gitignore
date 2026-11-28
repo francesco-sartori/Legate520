@@ -1,0 +1,22 @@
+# Build
+build/
+builddir/
+*.o
+*.a
+
+# Meson introspection / wraps cache
+subprojects/packagecache/
+.wrap.todb
+
+# Generated packages
+*.deb
+*.changes
+*.buildinfo
+dist/
+packaging/out/
+
+# Editor / system
+.vscode/
+.idea/
+*~
+.DS_Store

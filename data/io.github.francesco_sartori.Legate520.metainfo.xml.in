@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.francesco_sartori.Legate520</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Legate 520</name>
+  <summary>Control the hardware of your Lenovo Legion Y520</summary>
+  <description>
+    <p>
+      Legate 520 is a native GNOME app for the Lenovo Legion Y520-15IKBN.
+      It lets you:
+    </p>
+    <ul>
+      <li>Turn the Extreme Cooling fan mode on and off</li>
+      <li>Limit battery charging with conservation mode</li>
+      <li>Set the keyboard backlight level</li>
+      <li>Watch temperatures and processor usage, and read device and firmware details</li>
+    </ul>
+    <p>
+      Changes go through a small system service that asks for your password
+      once. Without the service, the app still shows information but
+      settings are read-only.
+    </p>
+    <p>
+      Legate 520 is an independent project, not affiliated with or endorsed
+      by Lenovo. Lenovo and Legion are trademarks of Lenovo.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.francesco_sartori.Legate520.desktop</launchable>
+  <url type="homepage">https://github.com/francesco-sartori/Legate520</url>
+  <url type="bugtracker">https://github.com/francesco-sartori/Legate520/issues</url>
+  <url type="vcs-browser">https://github.com/francesco-sartori/Legate520</url>
+  <developer id="io.github.francesco_sartori">
+    <name translate="no">Francesco Sartori</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#f6c9c6</color>
+    <color type="primary" scheme_preference="dark">#5c1410</color>
+  </branding>
+  <releases>
+    <release version="0.1.0" date="2026-11-28">
+      <description>
+        <p>First release of Legate 520, the successor of Y520 Center: Extreme Cooling, battery conservation, keyboard backlight and system information in a redesigned GNOME interface, with a read-only fallback when the system service is not running.</p>
+      </description>
+    </release>
+  </releases>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+</component>

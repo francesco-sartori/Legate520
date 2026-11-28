@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<interface domain="y520-center">
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <object class="AdwPreferencesPage" id="page">
+    <child>
+      <object class="AdwPreferencesGroup" id="backlight_group">
+        <property name="title" translatable="yes">Backlight</property>
+        <child>
+          <object class="AdwComboRow" id="brightness_row">
+            <property name="title" translatable="yes">Brightness</property>
+            <property name="model">
+              <object class="GtkStringList">
+                <items>
+                  <item translatable="yes" context="keyboard backlight">Off</item>
+                  <item translatable="yes" context="keyboard backlight">Low</item>
+                  <item translatable="yes" context="keyboard backlight">High</item>
+                </items>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

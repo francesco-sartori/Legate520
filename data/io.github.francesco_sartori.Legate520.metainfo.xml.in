@@ -39,7 +39,7 @@
     <color type="primary" scheme_preference="dark">#5c1410</color>
   </branding>
   <releases>
-    <release version="0.1.0" date="2026-11-28">
+    <release version="0.1.0" date="2026-11-29">
       <description>
         <p>First release of Legate 520, the successor of Y520 Center: Extreme Cooling, battery conservation, keyboard backlight and system information in a redesigned GNOME interface, with a read-only fallback when the system service is not running.</p>
       </description>

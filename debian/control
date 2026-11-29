@@ -1,5 +1,6 @@
 Source: legate520
 Section: utils
+Priority: optional
 Maintainer: Francesco Sartori <sartori.francesco.9307@gmail.com>
 Build-Depends: debhelper-compat (= 13),
                meson (>= 0.62),
@@ -13,7 +14,7 @@ Build-Depends: debhelper-compat (= 13),
                systemd-dev,
                desktop-file-utils <!nocheck>,
                appstream <!nocheck>,
-Standards-Version: 4.7.0
+Standards-Version: 4.6.2
 Rules-Requires-Root: no
 Homepage: https://github.com/francesco-sartori/Legate520
 Vcs-Browser: https://github.com/francesco-sartori/Legate520

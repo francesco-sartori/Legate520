@@ -20,3 +20,13 @@ packaging/out/
 .idea/
 *~
 .DS_Store
+
+# dpkg-buildpackage output inside the tree
+obj-*/
+debian/.debhelper/
+debian/legate520/
+debian/files
+debian/*.substvars
+debian/*.debhelper
+debian/*.debhelper.log
+debian/debhelper-build-stamp

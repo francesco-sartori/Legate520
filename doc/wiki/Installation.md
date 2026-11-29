@@ -9,7 +9,7 @@ sudo apt install ./legate520_<version>_amd64.deb
 sudo systemctl enable --now y520d
 ```
 
-The postinst script reloads systemd/udev and the icon cache by itself.
+The package enables and starts the daemon (and restarts it on upgrade) by itself.
 If the old `y520-center` package is installed, `apt` removes it and
 `legate520` takes over (use `apt install ./…`, not `dpkg -i`, so this
 happens automatically).

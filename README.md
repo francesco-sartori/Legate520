@@ -90,8 +90,6 @@ ninja -C build
 sudo meson install -C build
 sudo systemctl daemon-reload
 sudo systemctl enable --now y520d
-# udev (only relevant if some variant exposes the USB ITE device; the verified Y520 does not):
-sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
 > `--prefix=/usr` is required: D-Bus, polkit and systemd only read paths
@@ -101,10 +99,11 @@ Install locations: binaries to `bindir` (`y520-cli`, `y520d`, `legate520`, plus 
 the policy to `/usr/share/polkit-1/actions`, the D-Bus config to
 `/usr/share/dbus-1/system.d`, the GUI's session D-Bus activation file to
 `/usr/share/dbus-1/services`, the service to `/usr/lib/systemd/system`, the
-udev rule to `/usr/lib/udev/rules.d`, the `.desktop` file to `applications`,
+`.desktop` file to `applications`,
 the icon to `icons/hicolor` and the metainfo to `metainfo`.
 
-Build the `.deb` locally:
+Build the `.deb` locally (from `debian/`; needs `debhelper libxml2-utils
+systemd-dev` besides the build dependencies above):
 
 ```sh
 ./packaging/mkdeb.sh [version]   # output in packaging/out/
@@ -112,10 +111,26 @@ Build the `.deb` locally:
 
 ## Publish a release
 
-```sh
-git tag v0.1.0 && git push origin v0.1.0
-# → GitHub Actions builds, packages and attaches the .deb to the Release
-```
+1. Bump the version in `meson.build`, add a `<release>` to the metainfo and
+   a matching entry at the top of `debian/changelog` (same version).
+2. Commit, push, wait for CI to pass, then tag:
+
+   ```sh
+   git tag v0.2.1 && git push origin v0.2.1
+   # → GitHub Actions builds, packages and attaches the .deb to the Release
+   ```
+
+3. Upload to the Launchpad PPA (signed with your GPG key; needs
+   `devscripts dput-ng distro-info`):
+
+   ```sh
+   ./packaging/ppa-upload.sh -n ppa:<launchpad-user>/legate520   # dry run
+   ./packaging/ppa-upload.sh ppa:<launchpad-user>/legate520      # noble, resolute, stonking
+   ```
+
+   Each Ubuntu release gets the version `<version>~<release>.1` (for example
+   `0.2.1~24.04.1`). Use `-r 2` to re-upload the same version after a
+   packaging-only fix.
 
 ## Architecture
 
@@ -140,7 +155,7 @@ git tag v0.1.0 && git push origin v0.1.0
 - `po/` — gettext translations (English is the source language).
 - `data/` — `io.github.francesco_sartori.Legate520.policy` (polkit, single action
   `io.github.francesco_sartori.Legate520.manage`), `io.github.francesco_sartori.Legate520.conf` (system D-Bus),
-  `y520d.service` (systemd), `10-y520-kbd.rules` (udev ITE fallback),
+  `y520d.service` (systemd),
   `.desktop.in` + icon + `.metainfo.xml.in`.
 - `tests/test_ec_dry.cpp` — dry-run test without hardware or root.
 
@@ -187,15 +202,15 @@ and keyboard for the rest of the session.
 
 The verified Y520-15IKBN uses `platform::kbd_backlight` (white; the firmware
 offers 3 levels with Fn+Space but sysfs exposes `max_brightness=1`: Low and
-High both read 1, also in UPower and the ideapad debugfs status) and does **not** need the udev rule:
-`lsusb | grep 048d` shows nothing. The `10-y520-kbd.rules` rule only grants
-`0666` + `uaccess` to `048d:c963/c965` in case another Y520 variant exposes
-the ITE device.
+High both read 1, also in UPower and the ideapad debugfs status). It has no
+USB ITE RGB controller (`lsusb | grep 048d` shows nothing), so Legate 520
+ships no udev rule for one (versions up to 0.2.0 shipped an unused,
+world-writable fallback rule; it was removed).
 
 ## Authors
 
 - [ArkSentinel](https://github.com/ArkSentinel) — original author.
-- Francesco Sartori <hollycez@gmail.com> — GNOME HIG redesign and English translation.
+- Francesco Sartori <sartori.francesco.9307@gmail.com> — GNOME HIG redesign and English translation.
 
 See [AUTHORS](AUTHORS).
 

@@ -1,0 +1,8 @@
+#!/usr/bin/make -f
+# Meson is detected by debhelper; dh_installsystemd enables y520d.service
+# on install, restarts it on upgrade and stops it on removal.
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@

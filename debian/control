@@ -1,0 +1,41 @@
+Source: legate520
+Section: utils
+Maintainer: Francesco Sartori <sartori.francesco.9307@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               meson (>= 0.62),
+               ninja-build,
+               pkgconf,
+               libgtk-4-dev (>= 4.14),
+               libadwaita-1-dev (>= 1.5),
+               libglib2.0-dev (>= 2.80),
+               gettext,
+               libxml2-utils,
+               systemd-dev,
+               desktop-file-utils <!nocheck>,
+               appstream <!nocheck>,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/francesco-sartori/Legate520
+Vcs-Browser: https://github.com/francesco-sartori/Legate520
+Vcs-Git: https://github.com/francesco-sartori/Legate520.git
+
+Package: legate520
+Architecture: amd64
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         polkitd,
+         power-profiles-daemon,
+Conflicts: y520-center
+Replaces: y520-center
+Provides: y520-center
+Description: control center for the Lenovo Legion Y520
+ Native GTK4/libadwaita app (C++) for the Lenovo Y520-15IKBN (80WK):
+ Extreme Cooling fan mode via EC, battery conservation mode, white
+ keyboard backlight and live CPU/temperature monitors, through a
+ privileged D-Bus system daemon with polkit authorization.
+ .
+ WARNING: no warranty. Extreme Cooling runs the fans at 100%; use it
+ only for short periods.
+ .
+ Formerly packaged as y520-center (Y520 Center); this package replaces it.
+ Not affiliated with or endorsed by Lenovo.

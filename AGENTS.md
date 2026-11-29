@@ -10,11 +10,18 @@ Y520-15IKBN (80WK). C++17, GTK4, libadwaita, GDBus/gio, Meson.
 meson setup build --prefix=/usr      # /usr is required for D-Bus/polkit/systemd paths
 ninja -C build
 meson test -C build                  # EC dry-run test + desktop file + metainfo validation
-./packaging/mkdeb.sh 0.0.0-test      # full clean build → .deb in packaging/out/ (gitignored)
+./packaging/mkdeb.sh 0.0.0~test      # clean build from debian/ → .deb in packaging/out/ (gitignored)
 ```
 
-Build dependencies (Ubuntu): `meson ninja-build g++ pkg-config libgtk-4-dev
-libadwaita-1-dev libglib2.0-dev gettext desktop-file-utils appstream`.
+`debian/` is the only packaging: `packaging/mkdeb.sh` builds the GitHub
+Releases `.deb` from it, and `packaging/ppa-upload.sh` uploads it to the
+Launchpad PPA. Keep the version in `debian/changelog` equal to the one in
+`meson.build` (the release workflow fails if the tag doesn't match).
+
+Build dependencies (Ubuntu): `meson ninja-build g++ pkgconf libgtk-4-dev
+libadwaita-1-dev libglib2.0-dev gettext desktop-file-utils appstream`; for
+packaging also `debhelper libxml2-utils systemd-dev` (and `devscripts
+dput-ng` to upload to the PPA).
 
 Before finishing a change: the build must have **zero warnings**
 (`warning_level=2`), and `meson test` must pass.
@@ -27,9 +34,11 @@ Before finishing a change: the build must have **zero warnings**
 | `src/cli/y520-cli.cpp` | `y520-cli` command-line tool |
 | `src/daemon/y520d.cpp` | `y520d`, system D-Bus service `io.github.francesco_sartori.Legate520` at `/io/github/francesco_sartori/Legate520` (also the legacy `org.lenovo.Y520` at `/org/lenovo/Y520`, same API), polkit action `io.github.francesco_sartori.Legate520.manage` |
 | `src/gui/` | `legate520` app (alias `y520-center`): `main.cpp` (app, actions, About, `--background`), `window.cpp` (window, toasts, errors, widget helpers), `daemon-client.cpp` (async D-Bus, lives as long as the app), `tray.cpp` (top bar icon: StatusNotifierItem + dbusmenu over GIO; no GTK 3 libraries), `background.cpp` (GSettings, background mode, autostart, Preferences), `sysfs.cpp` (read-only hardware info), `page-*.cpp` (one per tab), `ui/*.ui` + `style.css` + `icons/` bundled in a GResource |
-| `data/` | polkit policy, D-Bus config, systemd unit, udev rule, `.desktop.in`, `.metainfo.xml.in`, app icon |
+| `data/` | polkit policy, D-Bus config, systemd unit, `.desktop.in`, `.metainfo.xml.in`, app icon |
 | `po/` | gettext; English is the source language |
 | `tests/` | dry-run EC test |
+| `debian/` | Debian source packaging for the Launchpad PPA (`3.0 (native)`, debhelper + Meson, `dh_installsystemd` handles `y520d`) |
+| `packaging/` | `mkdeb.sh` (GitHub Releases `.deb`, built from `debian/`), `ppa-upload.sh` (signed source uploads, one per Ubuntu release) |
 | `tools/` | `generate-artwork.py` (icon and background tiles) |
 | `doc/wiki/`, `doc/screenshots/` | wiki pages and README screenshots |
 

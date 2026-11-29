@@ -16,9 +16,10 @@ jobs:
       - name: Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build g++ pkg-config \
+          sudo apt-get install -y meson ninja-build g++ pkgconf \
             libgtk-4-dev libadwaita-1-dev libglib2.0-dev dpkg-dev \
-            gettext desktop-file-utils appstream
+            gettext desktop-file-utils appstream \
+            debhelper devscripts lintian libxml2-utils systemd-dev
 
       - name: Configure
         run: meson setup build --prefix=/usr --buildtype=release
@@ -29,8 +30,20 @@ jobs:
       - name: Tests (dry run, no hardware)
         run: meson test -C build --print-errorlogs
 
-      - name: Validate .deb packaging
-        run: ./packaging/mkdeb.sh 0.0.0-ci
+      - name: Build .deb from debian/
+        run: ./packaging/mkdeb.sh 0.0.0~ci
+
+      - name: Build the source package (what the Launchpad PPA receives)
+        run: |
+          src="$RUNNER_TEMP/src/legate520"
+          mkdir -p "$src"
+          git archive HEAD | tar -x -C "$src"
+          (cd "$src" && dpkg-buildpackage -S -us -uc -d)
+
+      - name: Lintian
+        run: |
+          lintian --fail-on error --info "$RUNNER_TEMP"/src/legate520_*.dsc \
+            packaging/out/legate520_*.deb
 
       - name: Upload CI .deb
         uses: actions/upload-artifact@v4

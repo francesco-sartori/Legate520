@@ -39,6 +39,15 @@
     <color type="primary" scheme_preference="dark">#5c1410</color>
   </branding>
   <releases>
+    <release version="0.2.1" date="2026-11-29">
+      <description>
+        <p>A security fix and a new way to install:</p>
+        <ul>
+          <li>An unused device rule that let any program write to some USB keyboard controllers was removed</li>
+          <li>Legate 520 is now available from a Launchpad PPA, so updates arrive with the other system updates</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-11-29">
       <description>
         <p>Legate 520 can now stay in the top bar and start at login:</p>

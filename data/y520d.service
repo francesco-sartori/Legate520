@@ -1,5 +1,6 @@
 [Unit]
 Description=Legate 520 daemon for the Lenovo Legion Y520 (D-Bus io.github.francesco_sartori.Legate520)
+Documentation=https://github.com/francesco-sartori/Legate520
 After=dbus.service
 Requires=dbus.service
 

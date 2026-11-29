@@ -22,12 +22,21 @@ jobs:
       - name: Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build g++ pkg-config \
+          sudo apt-get install -y meson ninja-build g++ pkgconf \
             libgtk-4-dev libadwaita-1-dev libglib2.0-dev dpkg-dev \
-            gettext desktop-file-utils appstream
+            gettext desktop-file-utils appstream \
+            debhelper libxml2-utils systemd-dev
 
-      - name: Build .deb (version = tag without the v)
-        run: ./packaging/mkdeb.sh "${GITHUB_REF_NAME#v}"
+      - name: Check the tag matches debian/changelog
+        run: |
+          cl="$(dpkg-parsechangelog -S Version)"
+          if [ "${GITHUB_REF_NAME#v}" != "$cl" ]; then
+            echo "::error::tag $GITHUB_REF_NAME but debian/changelog has $cl"
+            exit 1
+          fi
+
+      - name: Build .deb from debian/
+        run: ./packaging/mkdeb.sh
 
       - name: Publish Release with .deb
         uses: softprops/action-gh-release@v2

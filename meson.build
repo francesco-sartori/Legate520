@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 project('y520-center', 'cpp',
-  version : '0.2.0',
+  version : '0.2.1',
   license : 'GPL-3.0-or-later',
   meson_version : '>= 0.62',
   default_options : ['cpp_std=c++17', 'warning_level=2'],
@@ -21,7 +21,7 @@ gio      = dependency('gio-2.0', required : true)
 gio_unix = dependency('gio-unix-2.0', required : true)
 
 # System install directories (with a fallback when there is no .pc file).
-# Note: on Ubuntu libdir is multiarch (…/x86_64-linux-gnu) and systemd/udev
+# Note: on Ubuntu libdir is multiarch (…/x86_64-linux-gnu) and systemd
 # do NOT read from there; the fallback uses prefix/lib/… (/usr/lib/…).
 systemd_dep = dependency('systemd', required : false)
 if systemd_dep.found()
@@ -29,14 +29,6 @@ if systemd_dep.found()
 else
   systemunitdir = get_option('prefix') / 'lib' / 'systemd' / 'system'
 endif
-
-udev_dep = dependency('udev', required : false)
-if udev_dep.found()
-  udevdir = udev_dep.get_variable(pkgconfig : 'udevdir')
-else
-  udevdir = get_option('prefix') / 'lib' / 'udev'
-endif
-udevrulesdir = udevdir / 'rules.d'
 
 # Modules: A-ec-core (ec + cli + tests), B-daemon, C-gui, translations.
 subdir('src/ec')
@@ -46,7 +38,7 @@ subdir('src/gui')
 subdir('po')
 subdir('tests')
 
-# --- data: polkit / D-Bus / systemd / udev / desktop / metainfo ---
+# --- data: polkit / D-Bus / systemd / desktop / metainfo ---
 
 install_data('data/io.github.francesco_sartori.Legate520.policy',
   install_dir : get_option('datadir') / 'polkit-1' / 'actions',
@@ -58,10 +50,6 @@ install_data('data/io.github.francesco_sartori.Legate520.conf',
 
 install_data('data/y520d.service',
   install_dir : systemunitdir,
-)
-
-install_data('data/10-y520-kbd.rules',
-  install_dir : udevrulesdir,
 )
 
 desktop_file = i18n.merge_file(

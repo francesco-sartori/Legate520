@@ -206,14 +206,14 @@ Create a throwaway user for these tests and delete it at the end:
 | P1 | Fresh install of the `.deb` | Daemon enabled and running; app in the overview; icon shown |
 | P2 | Upgrade from 0.1.0: `sudo apt install ./legate520_<ver>_amd64.deb` with `y520-center` 0.1.0 installed | `y520-center` is removed and `legate520` installed in one step; Daemon restarted with the new binary; `busctl --system list` shows both `io.github.francesco_sartori.Legate520` and `org.lenovo.Y520`; old `org.lenovo.Y520Center` desktop/metainfo/icon and `org.lenovo.Y520.policy`/`.conf` files gone; one launcher named Legate 520 in the overview |
 | P2b | After the upgrade, call the **legacy** API: `gdbus call --system -d org.lenovo.Y520 -o /org/lenovo/Y520 -m org.lenovo.Y520.GetExtremeCooling` | Same answer as the new name; legacy Set calls ask for the new polkit action |
-| P3 | `apt remove`, then `apt purge` | Daemon stopped, unit/policy/D-Bus/udev files removed, no orphan processes |
+| P3 | `apt remove`, then `apt purge` | Daemon stopped, unit/policy/D-Bus files removed, no orphan processes |
 | P4 | `systemd-analyze security y520d` | Record exposure score (currently minimal hardening, see D5) |
 | P5 | `lintian` on the `.deb` | No errors |
-| P6 | Check the udev rule: `udevadm test` with a fake 048d:c963 device (VM) | Record mode. Currently `0666`, world-writable (D4) |
+| P6 | Upgrade from 0.2.0: check `/usr/lib/udev/rules.d/10-y520-kbd.rules` | File gone (D4: rule removed) |
 
 ## 6. Defects already found by code review
 
-D1–D3 and D6–D9 were fixed on 2026-11-28 (tests M12, M13, B4, W9 cover them). D4 and D5 are open.
+D1–D3 and D6–D9 were fixed on 2026-11-28 (tests M12, M13, B4, W9 cover them). D4 was fixed on 2026-11-29 (rule removed, P6 covers it). D5 is open.
 
 These were found while preparing this plan. Each should become a failing test
 before it is fixed.
@@ -223,7 +223,7 @@ before it is fixed.
 | D1 | High | **Fixed (async `CheckAuthorization` (5 min limit)).** `polkit_check()` calls `CheckAuthorization` **synchronously with no timeout** in the daemon's main loop. While one user leaves a password prompt open, the daemon answers nobody else, and any local user can trigger this | `src/daemon/y520d.cpp` `polkit_check` |
 | D2 | High | **Fixed (one real change per 10 s, no-op writes skipped).** No rate limit on Extreme Cooling writes. An authorized process (or one riding a cached `auth_admin_keep`) can toggle the fans in a tight loop | `src/daemon/y520d.cpp` `SetExtremeCooling`/`ToggleExtremeCooling` |
 | D3 | High | **Fixed (dry mode simulates battery/keyboard in memory).** In dry mode the daemon allows writes when polkit is unreachable, and `SetConservation`/`SetKbdBacklight` still write **real** sysfs. A root daemon started with `Y520_DRY=1` would let anyone change them | `src/daemon/y520d.cpp` |
-| D4 | Medium | The shipped udev rule sets `MODE="0666"` on USB ITE keyboard controllers, making them writable by every user (and not needed on the Y520-15IKBN) | `data/10-y520-kbd.rules` |
+| D4 | Medium | **Fixed (rule removed: nothing used it).** The shipped udev rule sets `MODE="0666"` on USB ITE keyboard controllers, making them writable by every user (and not needed on the Y520-15IKBN) | `data/10-y520-kbd.rules` |
 | D5 | Medium | The systemd unit has almost no sandboxing (`ProtectSystem`, `NoNewPrivileges`, `PrivateTmp`, `ProtectHome`, `RestrictAddressFamilies`, …) for a root service | `data/y520d.service` |
 | D6 | Medium | **Fixed (errors checked, writes read back).** `write_int_file()` ignores `fprintf`/`fclose` errors (sysfs reports failures on close), and conservation/keyboard writes are not read back | `src/daemon/y520d.cpp` |
 | D7 | Low | **Fixed (returns an error).** `GetKbdBacklight` returns `0` instead of an error when the file can't be read | `src/daemon/y520d.cpp` |

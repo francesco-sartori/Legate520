@@ -1,84 +1,51 @@
 #!/bin/bash
-# packaging/mkdeb.sh [version] — builds legate520_<ver>_amd64.deb
+# packaging/mkdeb.sh [version] — builds packaging/out/legate520_<ver>_amd64.deb
+# from debian/, the same packaging the Launchpad PPA uses.
 # (Debian package names must be lowercase, hence "legate520".)
-# Usage: ./packaging/mkdeb.sh [0.1.0]   (default: the version in meson.build)
-# Requires: meson ninja-build g++ pkg-config libgtk-4-dev libadwaita-1-dev
-#           libglib2.0-dev gettext dpkg-dev
+#
+# Usage: ./packaging/mkdeb.sh [0.2.1]
+#   Default version: the top entry of debian/changelog. Another version
+#   (e.g. 0.0.0~test) is added as a temporary changelog entry in the copy.
+#
+# The tree is copied first (tracked and untracked files, minus .gitignore and
+# .git/info/exclude), so uncommitted changes are built but build/ and local
+# notes are not. The build tree stays at packaging/out/build for test tools.
+#
+# Requires: debhelper dpkg-dev plus the Build-Depends in debian/control
+#           (meson ninja-build g++ pkgconf libgtk-4-dev libadwaita-1-dev
+#           libglib2.0-dev gettext libxml2-utils systemd-dev
+#           desktop-file-utils appstream).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${1:-}"
-if [ -z "$VERSION" ]; then
-    VERSION="$(sed -n "s/^ *version *: *'\([^']*\)'.*/\1/p" meson.build | head -1)"
-fi
+PKG="$(dpkg-parsechangelog -S Source)"
+CL_VERSION="$(dpkg-parsechangelog -S Version)"
+VERSION="${1:-$CL_VERSION}"
 OUT="packaging/out"
-PKG="legate520"
-ROOT="$OUT/root/${PKG}_${VERSION}_amd64"
+SRC="$OUT/src/${PKG}-${VERSION}"
 
 echo "==> Version: $VERSION"
 rm -rf "$OUT"
-mkdir -p "$ROOT"
+mkdir -p "$SRC"
 
-echo "==> Configuring (prefix=/usr)"
-meson setup "$OUT/build" --prefix=/usr --buildtype=release
-echo "==> Building"
-ninja -C "$OUT/build"
-echo "==> Tests"
-meson test -C "$OUT/build" --print-errorlogs
+echo "==> Copying the source tree"
+git ls-files -z --cached --others --exclude-standard \
+    | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done \
+    | tar --null -T - -c | tar -x -C "$SRC"
 
-echo "==> Installing into DESTDIR"
-DESTDIR="$PWD/$ROOT" meson install -C "$OUT/build"
-
-echo "==> Debian control file"
-mkdir -p "$ROOT/DEBIAN"
-cat > "$ROOT/DEBIAN/control" <<EOF
-Package: $PKG
-Version: $VERSION
-Section: utils
-Priority: optional
-Architecture: amd64
-Depends: libgtk-4-1 (>= 4.14), libadwaita-1-0 (>= 1.5), libglib2.0-0t64 (>= 2.80) | libglib2.0-0, polkitd | policykit-1, power-profiles-daemon
-Conflicts: y520-center
-Replaces: y520-center
-Provides: y520-center
-Maintainer: Francesco Sartori <hollycez@gmail.com>
-Homepage: https://github.com/francesco-sartori/Legate520
-Description: Legate 520 - control center for the Lenovo Legion Y520
- Native GTK4/libadwaita app (C++) for the Lenovo Y520-15IKBN (80WK):
- Extreme Cooling fan mode via EC, battery conservation mode, white
- keyboard backlight and live CPU/temperature monitors, through a
- privileged D-Bus system daemon with polkit authorization.
- .
- WARNING: no warranty. Extreme Cooling runs the fans at 100%; use it
- only for short periods.
- .
- Formerly packaged as y520-center (Y520 Center); this package replaces it.
- Not affiliated with or endorsed by Lenovo.
-EOF
-cat > "$ROOT/DEBIAN/postinst" <<'EOF'
-#!/bin/sh
-set -e
-[ -d /run/systemd/system ] && systemctl daemon-reload || true
-[ -d /run/systemd/system ] && systemctl enable y520d.service >/dev/null || true
-# Restart so an upgrade runs the new binary under the new D-Bus name.
-[ -d /run/systemd/system ] && systemctl restart y520d.service || true
-udevadm control --reload-rules 2>/dev/null || true
-gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
-exit 0
-EOF
-chmod 755 "$ROOT/DEBIAN/postinst"
-cat > "$ROOT/DEBIAN/prerm" <<'EOF'
-#!/bin/sh
-set -e
-# On removal (not on upgrade) stop and disable the daemon.
-if [ "$1" = "remove" ] && [ -d /run/systemd/system ]; then
-    systemctl disable --now y520d.service >/dev/null 2>&1 || true
+if [ "$VERSION" != "$CL_VERSION" ]; then
+    echo "==> Temporary changelog entry for $VERSION"
+    { printf '%s (%s) UNRELEASED; urgency=medium\n\n' "$PKG" "$VERSION"
+      printf '  * Local build.\n\n'
+      printf ' -- %s  %s\n\n' "$(dpkg-parsechangelog -S Maintainer)" "$(date -R)"
+      cat "$SRC/debian/changelog"; } > "$SRC/debian/changelog.new"
+    mv "$SRC/debian/changelog.new" "$SRC/debian/changelog"
 fi
-exit 0
-EOF
-chmod 755 "$ROOT/DEBIAN/prerm"
 
-echo "==> dpkg-deb"
-dpkg-deb --build --root-owner-group "$ROOT" "$OUT/${PKG}_${VERSION}_amd64.deb"
+echo "==> dpkg-buildpackage (configure, build, tests, package)"
+(cd "$SRC" && dpkg-buildpackage -b -us -uc)
+
+mv "$OUT/src/${PKG}_${VERSION}_amd64.deb" "$OUT/"
+ln -s "src/${PKG}-${VERSION}/obj-$(dpkg-architecture -qDEB_HOST_GNU_TYPE)" "$OUT/build"
 echo "==> OK: $OUT/${PKG}_${VERSION}_amd64.deb"
 ls -l "$OUT"/*.deb

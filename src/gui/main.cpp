@@ -43,7 +43,7 @@ void on_about(GSimpleAction *, GVariant *, gpointer data) {
   adw_about_dialog_set_developer_name(about, "Francesco Sartori");
   // Keep in sync with the AUTHORS file.
   const char *developers[] = {"ArkSentinel https://github.com/ArkSentinel",
-                              "Francesco Sartori <hollycez@gmail.com>", nullptr};
+                              "Francesco Sartori <sartori.francesco.9307@gmail.com>", nullptr};
   adw_about_dialog_set_developers(about, developers);
   adw_about_dialog_set_comments(
       about, _("Control Extreme Cooling, battery conservation and the keyboard backlight of "

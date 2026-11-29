@@ -68,10 +68,26 @@ In **Preferences** (main menu, <kbd>Ctrl</kbd>+<kbd>,</kbd>), both off by defaul
 GNOME shows top bar icons through the AppIndicator extension, which Ubuntu
 enables by default. Without it, closing the window quits the app as usual.
 
-## Install (from .deb, recommended)
+## Install on Ubuntu (Launchpad PPA, recommended)
 
-Every `v*` tag builds a `.deb` attached to the GitHub Release
-(`.github/workflows/release.yml`):
+The best way to install Legate 520 on Ubuntu is the Launchpad PPA:
+
+```sh
+sudo add-apt-repository ppa:francesco-sartori/legate520
+sudo apt install legate520
+```
+
+The daemon is enabled and started by the package. Updates arrive with the
+other system updates. Packages are built for Ubuntu 24.04 LTS, 26.04 LTS
+and 26.10, and work on Ubuntu-based distributions of the same base (Linux
+Mint, Pop!_OS, Zorin OS…). If the old `y520-center` package is installed,
+`legate520` replaces it.
+
+## Install (from .deb, other Debian-based systems)
+
+For systems that can't use the PPA, every `v*` tag builds a `.deb` attached
+to the GitHub Release (`.github/workflows/release.yml`). It doesn't update
+by itself: download the new one for each release.
 
 ```sh
 sudo apt install ./legate520_<version>_amd64.deb
@@ -124,8 +140,8 @@ systemd-dev` besides the build dependencies above):
    `devscripts dput-ng distro-info`):
 
    ```sh
-   ./packaging/ppa-upload.sh -n ppa:<launchpad-user>/legate520   # dry run
-   ./packaging/ppa-upload.sh ppa:<launchpad-user>/legate520      # noble, resolute, stonking
+   ./packaging/ppa-upload.sh -n ppa:francesco-sartori/legate520   # dry run
+   ./packaging/ppa-upload.sh ppa:francesco-sartori/legate520      # noble, resolute, stonking
    ```
 
    Each Ubuntu release gets the version `<version>~<release>.1` (for example
